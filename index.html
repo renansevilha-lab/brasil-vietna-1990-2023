@@ -286,12 +286,12 @@
 
       <section class="card" id="fiscal">
         <span class="ptag">Resultado fiscal: nominal × primário</span>
-        <h3 class="card-h il-t" data-il="Gráfico" id="g-fiscal"><span class="il-tt">Resultado nominal e resultado primário do governo geral: Brasil e Vietnã, 1998–2023 (% do PIB)</span></h3>
-        <p class="note lead">O resultado nominal é o saldo de todas as receitas e despesas do governo, juros incluídos. O primário exclui os juros da dívida. A distância entre as duas linhas é o custo do serviço da dívida.</p>
-        <div class="legend-keys" aria-hidden="true">
-          <span><i></i>Resultado nominal (com juros)</span>
-          <span><i class="dash"></i>Resultado primário (sem juros)</span>
-          <span><i class="area"></i>Juros líquidos da dívida</span>
+        <h3 class="card-h il-t" data-il="Gráfico" id="g-fiscal" data-lista="Resultado nominal, resultado primário e juros líquidos da dívida do governo geral, conforme a seleção do leitor: Brasil e Vietnã, 1998–2023 (% do PIB)"><span class="il-tt">Resultado nominal e resultado primário do governo geral: Brasil e Vietnã, 1998–2023 (% do PIB)</span></h3>
+        <p class="note lead">O resultado nominal é o saldo de todas as receitas e despesas do governo, juros incluídos. O primário exclui os juros da dívida. A distância entre as duas linhas é o custo do serviço da dívida. Marque ou desmarque os indicadores abaixo para ver um de cada vez.</p>
+        <div class="chips fis-chips" id="fiscal-chips" role="group" aria-label="Indicadores exibidos no gráfico">
+          <label class="chip"><input type="checkbox" id="chk-fis-nom" checked><i class="k"></i>Resultado nominal (com juros)</label>
+          <label class="chip"><input type="checkbox" id="chk-fis-pri" checked><i class="k dash"></i>Resultado primário (sem juros)</label>
+          <label class="chip"><input type="checkbox" id="chk-fis-jur" checked><i class="k area"></i>Juros líquidos da dívida</label>
         </div>
         <div class="facets">
           <div class="facet"><h4 class="br">Brasil</h4><div class="chart" id="fiscal-br"></div></div>
@@ -299,7 +299,7 @@
         </div>
         <div class="il-f">
           <p><b>Fonte:</b> elaboração própria com dados de <a class="cit" href="#ref-weo">FMI (2025)</a>. Indicadores: GGXCNL_NGDP (resultado nominal); GGXONLB_NGDP (resultado primário).</p>
-          <p><b>Nota:</b> Valores negativos são déficit. A área sombreada entre as duas linhas corresponde aos juros líquidos da dívida (cálculo próprio: resultado primário menos resultado nominal). Conceito de governo geral do FMI, o mesmo para os dois países. Brasil a partir de 2001; Vietnã a partir de 1998. Os números do Brasil diferem dos divulgados pelo Banco Central para o setor público consolidado.</p>
+          <p><b>Nota:</b> Valores negativos são déficit. A área sombreada corresponde aos juros líquidos da dívida (cálculo próprio: resultado primário menos resultado nominal). Com os três indicadores marcados, ela aparece entre as duas linhas; quando falta uma das linhas, ela parte do zero, e o valor positivo é o custo dos juros. A escala vertical é a mesma nos dois países e se ajusta aos indicadores marcados. Conceito de governo geral do FMI, o mesmo para os dois países. Brasil a partir de 2001; Vietnã a partir de 1998. Os números do Brasil diferem dos divulgados pelo Banco Central para o setor público consolidado.</p>
         </div>
         <p class="il-t" data-il="Tabela" id="t-fiscal"><span class="il-tt">Resultado nominal, resultado primário e juros líquidos da dívida, médias do período: Brasil e Vietnã, 2001–2023 (% do PIB)</span></p>
         <div class="tiles" id="fiscal-resumo" aria-label="Médias do resultado fiscal"></div>

@@ -438,14 +438,27 @@
 
   // ── resultado fiscal: nominal × primário, com os juros como a distância entre as linhas
   const FY0 = 1998, FY1 = 2023;
-  function fiscalFacet(el, pais, dom) {
+  // séries do Gráfico 2: o leitor marca e desmarca cada uma (chips #fiscal-chips)
+  const FIS = [
+    { k: 'n', id: 'chk-fis-nom', nome: 'Resultado nominal', t: 'resultado nominal' },
+    { k: 'p', id: 'chk-fis-pri', nome: 'Resultado primário', t: 'resultado primário' },
+    { k: 'j', id: 'chk-fis-jur', nome: 'Juros líquidos da dívida', t: 'juros líquidos da dívida' },
+  ];
+  const fisOn = () => { const o = {}; FIS.forEach(s => { const cb = document.getElementById(s.id); o[s.k] = !cb || cb.checked; }); return o; };
+  function fiscalDados(pais) {
     const get = (ind) => ROWS.filter(r => r.pais === pais && r.indicador === ind && r.ano >= FY0 && r.ano <= FY1).sort((a, b) => a.ano - b.ano);
     const nom = get('resultado_nominal'), pri = get('resultado_primario');
+    return nom.map(n => ({ ano: n.ano, n: n.valor, p: (pri.find(q => q.ano === n.ano) || {}).valor })).filter(d => d.p != null).map(d => ({ ...d, j: d.p - d.n }));
+  }
+  function fiscalFacet(el, pais, dom, on) {
+    const both = fiscalDados(pais);
     el.replaceChildren();
-    if (!nom.length) { const d = document.createElement('div'); d.className = 'empty'; d.textContent = 'Sem dados no período'; el.appendChild(d); return; }
-    const both = nom.map(n => ({ ano: n.ano, n: n.valor, p: (pri.find(q => q.ano === n.ano) || {}).valor })).filter(d => d.p != null);
+    if (!both.length) { const d = document.createElement('div'); d.className = 'empty'; d.textContent = 'Sem dados no período'; el.appendChild(d); return; }
+    if (!on.n && !on.p && !on.j) { const d = document.createElement('div'); d.className = 'empty'; d.textContent = 'Marque ao menos um indicador acima'; el.appendChild(d); return; }
+    const faixa = on.n && on.p && on.j; // com as três séries, os juros aparecem como a área entre as linhas; senão, a área parte do zero
+    const vis = FIS.filter(s => on[s.k]).map(s => s.t);
     const W = Math.max(el.clientWidth || 400, 260), H = 300;
-    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', `${NOME[pais]}: resultado nominal e resultado primário do governo geral, em % do PIB, ${both[0].ano}–${FY1}`);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', `${NOME[pais]}: ${joinE(vis)} do governo geral, em % do PIB, ${both[0].ano}–${FY1}`);
     const x = d3.scaleLinear().domain([FY0, FY1]);
     const y = d3.scaleLinear().domain(dom).nice();
     const ticksY = y.ticks(6), fmtT = v => sg(v, 0) + '%';
@@ -459,14 +472,25 @@
     g.append('g').attr('class', 'axis').attr('transform', `translate(0,${ih})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.min(7, Math.floor(iw / 60)))).tickFormat(d3.format('d')));
     g.append('g').attr('class', 'axis').call(d3.axisLeft(y).tickValues(ticksY).tickFormat(fmtT));
     const colr = C()[pais];
-    g.append('path').datum(both).attr('fill', colr).attr('fill-opacity', .16).attr('d', d3.area().x(d => x(d.ano)).y0(d => y(d.n)).y1(d => y(d.p)));
+    if (on.j) {
+      if (faixa) g.append('path').datum(both).attr('fill', colr).attr('fill-opacity', .16).attr('d', d3.area().x(d => x(d.ano)).y0(d => y(d.n)).y1(d => y(d.p)));
+      else {
+        g.append('path').datum(both).attr('fill', colr).attr('fill-opacity', .16).attr('d', d3.area().x(d => x(d.ano)).y0(y(0)).y1(d => y(d.j)));
+        g.append('path').datum(both).attr('fill', 'none').attr('stroke', colr).attr('stroke-opacity', .55).attr('stroke-width', 1.4).attr('d', d3.line().x(d => x(d.ano)).y(d => y(d.j)));
+      }
+    }
     g.append('line').attr('x1', 0).attr('x2', iw).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', css('--fg-3')).attr('stroke-width', 1);
-    g.append('path').datum(both).attr('fill', 'none').attr('stroke', colr).attr('stroke-width', 1.8).attr('stroke-dasharray', '5 4').attr('d', d3.line().x(d => x(d.ano)).y(d => y(d.p)));
-    g.append('path').datum(both).attr('fill', 'none').attr('stroke', colr).attr('stroke-width', 2.4).attr('d', d3.line().x(d => x(d.ano)).y(d => y(d.n)));
+    if (on.p) g.append('path').datum(both).attr('fill', 'none').attr('stroke', colr).attr('stroke-width', 1.8).attr('stroke-dasharray', '5 4').attr('d', d3.line().x(d => x(d.ano)).y(d => y(d.p)));
+    if (on.n) g.append('path').datum(both).attr('fill', 'none').attr('stroke', colr).attr('stroke-width', 2.4).attr('d', d3.line().x(d => x(d.ano)).y(d => y(d.n)));
+    // rótulos do último ano, afastados entre si quando ficam perto
     const lastB = both[both.length - 1];
-    [['n', lastB.n], ['p', lastB.p]].forEach(([k, v]) => g.append('text').attr('class', 'endlbl').attr('x', x(lastB.ano) + 5).attr('y', y(v)).attr('dy', '.35em').attr('fill', colr).attr('opacity', k === 'p' ? .75 : 1).text(sg(v, 1)));
-    const lbls = g.selectAll('.endlbl').nodes();
-    if (lbls.length === 2) { const a = +lbls[0].getAttribute('y'), b = +lbls[1].getAttribute('y'); if (Math.abs(a - b) < 12) { const mid = (a + b) / 2; lbls[0].setAttribute('y', a < b ? mid - 6 : mid + 6); lbls[1].setAttribute('y', a < b ? mid + 6 : mid - 6); } }
+    const fins = [];
+    if (on.n) fins.push({ v: lastB.n, t: sg(lastB.n, 1), op: 1 });
+    if (on.p) fins.push({ v: lastB.p, t: sg(lastB.p, 1), op: .75 });
+    if (on.j && !faixa) fins.push({ v: lastB.j, t: fmtN(lastB.j, 1), op: .6 });
+    fins.forEach(f => { f.y = y(f.v); }); fins.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < fins.length; i++) if (fins[i].y - fins[i - 1].y < 12) fins[i].y = fins[i - 1].y + 12;
+    fins.forEach(f => g.append('text').attr('class', 'endlbl').attr('x', x(lastB.ano) + 5).attr('y', f.y).attr('dy', '.35em').attr('fill', colr).attr('opacity', f.op).text(f.t));
     const tip = d3.select(el).append('div').attr('class', 'tip');
     const hover = g.append('line').attr('class', 'ref').attr('y1', 0).attr('y2', ih).style('opacity', 0);
     svg.append('rect').attr('x', m.left).attr('y', m.top).attr('width', iw).attr('height', ih).attr('fill', 'transparent')
@@ -475,7 +499,7 @@
         if (!d) { tip.style('opacity', 0); hover.style('opacity', 0); return; }
         hover.attr('x1', x(yr)).attr('x2', x(yr)).style('opacity', 1);
         tip.html(''); tip.append('div').attr('class', 'yr').text(`${NOME[pais]} · ${yr}`);
-        [['Resultado nominal', sg(d.n, 1), 1], ['Resultado primário', sg(d.p, 1), .6], ['Juros da dívida', fmtN(d.p - d.n, 1), .25]].forEach(([lb, v, op]) => { const r = tip.append('div').attr('class', 'row'); r.append('i').style('background', colr).style('opacity', op); r.append('span').text(`${lb}: ${v}% do PIB`); });
+        [['n', 'Resultado nominal', sg(d.n, 1), 1], ['p', 'Resultado primário', sg(d.p, 1), .6], ['j', 'Juros da dívida', fmtN(d.j, 1), .25]].filter(r => on[r[0]]).forEach(([, lb, v, op]) => { const r = tip.append('div').attr('class', 'row'); r.append('i').style('background', colr).style('opacity', op); r.append('span').text(`${lb}: ${v}% do PIB`); });
         const tw = tip.node().offsetWidth; const left = m.left + x(yr) + 12;
         tip.style('left', (left + tw > W ? Math.max(0, m.left + x(yr) - tw - 12) : left) + 'px').style('top', (m.top + 6) + 'px').style('opacity', 1);
       })
@@ -483,10 +507,15 @@
   }
   function drawFiscal() {
     const a = document.getElementById('fiscal-br'), b = document.getElementById('fiscal-vn'); if (!a || !b) return;
-    const vals = ROWS.filter(r => (r.indicador === 'resultado_nominal' || r.indicador === 'resultado_primario') && r.ano >= FY0 && r.ano <= FY1).map(r => r.valor);
-    if (!vals.length) return;
-    const lo = Math.min(0, d3.min(vals)), hi = Math.max(0, d3.max(vals)), pad = (hi - lo) * 0.06;
-    fiscalFacet(a, 'BRA', [lo - pad, hi + pad]); fiscalFacet(b, 'VNM', [lo - pad, hi + pad]);
+    const on = fisOn();
+    const vis = FIS.filter(s => on[s.k]);
+    const tt = joinE(vis.map(s => s.t));
+    setT('g-fiscal', vis.length ? `${tt.charAt(0).toUpperCase() + tt.slice(1)} do governo geral: Brasil e Vietnã, 1998–2023 (% do PIB)` : 'Resultado fiscal do governo geral: nenhum indicador marcado');
+    // a escala é a mesma nos dois países e se ajusta às séries marcadas; o zero fica sempre visível
+    const vals = [0];
+    ['BRA', 'VNM'].forEach(p => fiscalDados(p).forEach(d => { if (on.n) vals.push(d.n); if (on.p) vals.push(d.p); if (on.j && !(on.n && on.p)) vals.push(d.j); }));
+    const lo = d3.min(vals), hi = d3.max(vals), pad = (hi - lo) * 0.06 || 1;
+    fiscalFacet(a, 'BRA', [lo - pad, hi + pad], on); fiscalFacet(b, 'VNM', [lo - pad, hi + pad], on);
   }
   function drawFiscalResumo() {
     const host = document.getElementById('fiscal-resumo'); if (!host) return; host.replaceChildren();
@@ -692,6 +721,7 @@
     const dp = document.getElementById('dec-pais'), dm = document.getElementById('dec-mud');
     if (dp) dp.addEventListener('change', () => { state.decPais = dp.value; drawDecisoes(); });
     if (dm) dm.addEventListener('change', () => { state.decMud = dm.checked; drawDecisoes(); });
+    document.querySelectorAll('#fiscal-chips input').forEach(cb => cb.addEventListener('change', () => { cb.closest('.chip').classList.toggle('off', !cb.checked); drawFiscal(); }));
     let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(redrawAll, 120); });
   }
 
