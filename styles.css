@@ -323,9 +323,10 @@ select { padding-right: 28px; }
 .chip .swc { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
 .controls .chip { flex-direction: row; font-size: 13px; color: var(--fg); }
 .chip.off { opacity: .45; }
-.fis-chips { margin: 4px 0 2px; }
+.fis-chips, #epi-chips { margin: 4px 0 2px; }
 .chip i.k { display: inline-block; width: 20px; height: 0; border-top: 2.4px solid var(--fg-2); }
 .chip i.k.dash { border-top: 2px dashed var(--fg-2); }
+.chip i.k.dot { border-top: 3px dotted var(--fg-2); }
 .chip i.k.area { width: 16px; height: 10px; border: 0; border-radius: 2px; background: var(--fg-3); opacity: .45; }
 
 /* gráficos */
@@ -437,8 +438,6 @@ table.anual tfoot th, table.anual tfoot td { height: 34px; padding-block: 0; }
 .epi-nums small { display: block; font-size: 12px; color: var(--fg-3); margin-top: 2px; font-variant-numeric: tabular-nums; }
 @media (max-width: 460px) { .epi-nums { grid-template-columns: 1fr; } }
 .epi h5 { font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 6px 0 -2px; }
-#panels-episodios { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (max-width: 700px) { #panels-episodios { grid-template-columns: 1fr; } }
 .epi p, .epi li { font-size: 14.5px; line-height: 1.55; color: var(--fg-2); }
 .epi ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; }
 table.vs { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.5; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; min-width: 640px; }

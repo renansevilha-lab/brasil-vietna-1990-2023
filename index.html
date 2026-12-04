@@ -285,21 +285,22 @@
       </section>
 
       <section class="card" id="fiscal">
-        <span class="ptag">Resultado fiscal: nominal × primário</span>
-        <h3 class="card-h il-t" data-il="Gráfico" id="g-fiscal" data-lista="Resultado nominal, resultado primário e juros líquidos da dívida do governo geral, conforme a seleção do leitor: Brasil e Vietnã, 1998–2023 (% do PIB)"><span class="il-tt">Resultado nominal e resultado primário do governo geral: Brasil e Vietnã, 1998–2023 (% do PIB)</span></h3>
-        <p class="note lead">O resultado nominal é o saldo de todas as receitas e despesas do governo, juros incluídos. O primário exclui os juros da dívida. A distância entre as duas linhas é o custo do serviço da dívida. Marque ou desmarque os indicadores abaixo para ver um de cada vez.</p>
+        <span class="ptag">Resultado fiscal e dívida pública</span>
+        <h3 class="card-h il-t" data-il="Gráfico" id="g-fiscal" data-lista="Resultado nominal, resultado primário, juros líquidos e dívida bruta do governo geral, conforme a seleção do leitor: Brasil e Vietnã, 1998–2023 (% do PIB)"><span class="il-tt">Resultado nominal e resultado primário do governo geral: Brasil e Vietnã, 1998–2023 (% do PIB)</span></h3>
+        <p class="note lead">O resultado nominal é o saldo de todas as receitas e despesas do governo, juros incluídos. O primário exclui os juros da dívida. A distância entre as duas linhas é o custo do serviço da dívida. Marque ou desmarque os indicadores abaixo para ver um de cada vez. A dívida bruta começa desmarcada porque fica numa escala bem maior: marque-a sozinha para ver a evolução dela.</p>
         <div class="chips fis-chips" id="fiscal-chips" role="group" aria-label="Indicadores exibidos no gráfico">
           <label class="chip"><input type="checkbox" id="chk-fis-nom" checked><i class="k"></i>Resultado nominal (com juros)</label>
           <label class="chip"><input type="checkbox" id="chk-fis-pri" checked><i class="k dash"></i>Resultado primário (sem juros)</label>
           <label class="chip"><input type="checkbox" id="chk-fis-jur" checked><i class="k area"></i>Juros líquidos da dívida</label>
+          <label class="chip off"><input type="checkbox" id="chk-fis-div"><i class="k dot"></i>Dívida bruta / PIB</label>
         </div>
         <div class="facets">
           <div class="facet"><h4 class="br">Brasil</h4><div class="chart" id="fiscal-br"></div></div>
           <div class="facet"><h4 class="vn">Vietnã</h4><div class="chart" id="fiscal-vn"></div></div>
         </div>
         <div class="il-f">
-          <p><b>Fonte:</b> elaboração própria com dados de <a class="cit" href="#ref-weo">FMI (2025)</a>. Indicadores: GGXCNL_NGDP (resultado nominal); GGXONLB_NGDP (resultado primário).</p>
-          <p><b>Nota:</b> Valores negativos são déficit. A área sombreada corresponde aos juros líquidos da dívida (cálculo próprio: resultado primário menos resultado nominal). Com os três indicadores marcados, ela aparece entre as duas linhas; quando falta uma das linhas, ela parte do zero, e o valor positivo é o custo dos juros. A escala vertical é a mesma nos dois países e se ajusta aos indicadores marcados. Conceito de governo geral do FMI, o mesmo para os dois países. Brasil a partir de 2001; Vietnã a partir de 1998. Os números do Brasil diferem dos divulgados pelo Banco Central para o setor público consolidado.</p>
+          <p><b>Fonte:</b> elaboração própria com dados de <a class="cit" href="#ref-weo">FMI (2025)</a>. Indicadores: GGXCNL_NGDP (resultado nominal); GGXONLB_NGDP (resultado primário); GGXWDG_NGDP (dívida bruta).</p>
+          <p><b>Nota:</b> Valores negativos são déficit. A área sombreada corresponde aos juros líquidos da dívida (cálculo próprio: resultado primário menos resultado nominal). Com os três indicadores marcados, ela aparece entre as duas linhas; quando falta uma das linhas, ela parte do zero, e o valor positivo é o custo dos juros. A escala vertical é a mesma nos dois países e se ajusta aos indicadores marcados. Dívida bruta: total das obrigações financeiras do governo geral, sem descontar os ativos, a partir de 2000 nos dois países; com ela marcada junto dos resultados, a escala se amplia e as outras linhas ficam achatadas. Conceito de governo geral do FMI, o mesmo para os dois países. Brasil a partir de 2001; Vietnã a partir de 1998. Os números do Brasil diferem dos divulgados pelo Banco Central para o setor público consolidado.</p>
         </div>
         <p class="il-t" data-il="Tabela" id="t-fiscal"><span class="il-tt">Resultado nominal, resultado primário e juros líquidos da dívida, médias do período: Brasil e Vietnã, 2001–2023 (% do PIB)</span></p>
         <div class="tiles" id="fiscal-resumo" aria-label="Médias do resultado fiscal"></div>
@@ -397,7 +398,25 @@
       <p class="draft">Rascunho: seção nova, dados e textos em revisão</p>
     </header>
 
-    <div class="grid2 panels" id="panels-episodios"></div>
+    <figure class="card il" id="episodios-graf">
+      <span class="ptag">Inflação, juros, reservas e crescimento</span>
+      <h3 class="card-h il-t" data-il="Gráfico" id="g-epi" data-lista="Inflação ao consumidor, taxa básica de juros, reservas internacionais/PIB e crescimento real do PIB, conforme a seleção do leitor: Brasil e Vietnã, 2004–2014 (%)"><span class="il-tt">Inflação ao consumidor, taxa básica de juros, reservas internacionais / PIB e crescimento real do PIB: Brasil e Vietnã, 2004–2014 (%)</span></h3>
+      <p class="note lead">Quatro indicadores em % num só eixo, por país, de 2004 a 2014, período que cobre os dois episódios de inflação alta no Vietnã. Marque ou desmarque os indicadores para ver um de cada vez.</p>
+      <div class="chips" id="epi-chips" role="group" aria-label="Indicadores exibidos no gráfico">
+        <label class="chip"><input type="checkbox" id="chk-epi-infl" checked><span class="swc" style="background:var(--s4)"></span>Inflação (IPC)</label>
+        <label class="chip"><input type="checkbox" id="chk-epi-juros" checked><span class="swc" style="background:var(--s2)"></span>Taxa básica de juros</label>
+        <label class="chip"><input type="checkbox" id="chk-epi-res" checked><span class="swc" style="background:var(--s3)"></span>Reservas / PIB</label>
+        <label class="chip"><input type="checkbox" id="chk-epi-pib" checked><span class="swc" style="background:var(--s1)"></span>Crescimento do PIB</label>
+      </div>
+      <div class="facets">
+        <div class="facet"><h4 class="br">Brasil</h4><div class="chart" id="epi-br"></div></div>
+        <div class="facet"><h4 class="vn">Vietnã</h4><div class="chart" id="epi-vn"></div></div>
+      </div>
+      <figcaption class="il-f">
+        <p id="f-epi"></p>
+        <p><b>Notas:</b> Inflação: variação anual do índice de preços ao consumidor; no Vietnã, 23,1% em 2008 e 18,7% em 2011. Taxa básica: média anual da Selic (Brasil) e da taxa de refinanciamento do State Bank of Vietnam; no Vietnã a taxa de refinanciamento chegou a 15% em 2008 e em 2011. Reservas / PIB: reservas internacionais em proporção do PIB (cálculo próprio); no Vietnã, de 30% do PIB em 2007 para 8% em 2011. Crescimento: variação real do PIB; a crise mundial aparece em 2009 nos dois países. A escala vertical é a mesma nos dois países e se ajusta aos indicadores marcados.</p>
+      </figcaption>
+    </figure>
 
     <h3 class="sub-h">Os dois episódios</h3>
     <p class="il-t" data-il="Quadro" id="q-episodios"><span class="il-tt">Os dois episódios de inflação alta no Vietnã: causas, papel das reservas e resposta do governo, 2008 e 2011</span></p>
