@@ -606,7 +606,72 @@
     setT('g-macro', `${at.length ? tm.charAt(0).toUpperCase() + tm.slice(1) : 'Séries macroeconômicas'}: Brasil e Vietnã, ${perTxt(anosDe(at.map(s => s.id), state.m0, state.m1))} (%${state.m0 < 1995 ? ', escala logarítmica' : ''})`);
     macroFacet(document.getElementById('macro-br'), 'BRA'); macroFacet(document.getElementById('macro-vn'), 'VNM');
   }
-  function redrawAll() { if (!ROWS.length) return; drawTiles(); drawExplorer(); drawMacro(); drawPanels(); drawTable(); drawJuros(); drawFiscal(); }
+  // ── dispersão: Selic média anual × juros nominais do setor público (Brasil)
+  let CORR = [];
+  // anos com rótulo fixo e lado do rótulo (r direita, l esquerda, t acima); os demais aparecem no tooltip
+  const ROT_CORR = new Map([[2002, 't'], [2003, 'r'], [2012, 'r'], [2015, 'r'], [2020, 'l'], [2023, 'l']]);
+  function regressao(pts) {
+    const n = pts.length, mx = d3.mean(pts, p => p.x), my = d3.mean(pts, p => p.y);
+    let sxy = 0, sxx = 0, syy = 0; pts.forEach(p => { sxy += (p.x - mx) * (p.y - my); sxx += (p.x - mx) ** 2; syy += (p.y - my) ** 2; });
+    const b = sxy / sxx; return { n, r: sxy / Math.sqrt(sxx * syy), b, a: my - b * mx };
+  }
+  function drawCorr() {
+    const el = document.getElementById('corr-chart'); if (!el || !CORR.length) return;
+    el.replaceChildren();
+    const pts = CORR, fit = regressao(pts);
+    const W = Math.max(el.clientWidth || 600, 280), estreito = W < 520, H = 380;
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      .attr('aria-label', `Dispersão entre a taxa Selic média anual e os juros nominais do setor público consolidado em % do PIB, Brasil, ${pts[0].ano}–${pts[pts.length - 1].ano}; correlação de Pearson ${fmtN(fit.r, 2)}`);
+    const x = d3.scaleLinear().domain([0, d3.max(pts, p => p.x) * 1.06]).nice();
+    const yl = d3.min(pts, p => p.y), yh = d3.max(pts, p => p.y), pad = (yh - yl) * 0.08;
+    const y = d3.scaleLinear().domain([yl - pad, yh + pad]).nice();
+    const fy = v => fmtN(v, 0), fx = v => fmtN(v, 0);
+    const tmp = svg.append('g').attr('class', 'axis'); let maxW = 0;
+    y.ticks(6).forEach(t => { const tx = tmp.append('text').text(fy(t)); maxW = Math.max(maxW, tx.node().getComputedTextLength()); tx.remove(); }); tmp.remove();
+    const m = { top: 26, right: 18, bottom: estreito ? 96 : 46, left: Math.ceil(maxW) + 12 };
+    const iw = W - m.left - m.right, ih = H - m.top - m.bottom;
+    x.range([0, iw]); y.range([ih, 0]);
+    const g = svg.append('g').attr('transform', `translate(${m.left},${m.top})`);
+    g.append('g').attr('class', 'grid').call(d3.axisLeft(y).ticks(6).tickSize(-iw).tickFormat('')).call(a => a.select('.domain').remove());
+    g.append('g').attr('class', 'axis').attr('transform', `translate(0,${ih})`).call(d3.axisBottom(x).ticks(Math.max(4, Math.min(10, Math.floor(iw / 60)))).tickFormat(fx));
+    g.append('g').attr('class', 'axis').call(d3.axisLeft(y).ticks(6).tickFormat(fy));
+    g.append('text').attr('class', 'axlbl').attr('x', iw).attr('y', ih + 38).attr('text-anchor', 'end').text('Selic, média anual (% ao ano)');
+    g.append('text').attr('class', 'axlbl').attr('x', -m.left + 2).attr('y', -12).text('Juros nominais (% do PIB)');
+    // reta de regressão no intervalo observado
+    const x0 = d3.min(pts, p => p.x), x1 = d3.max(pts, p => p.x);
+    g.append('line').attr('class', 'fit').attr('x1', x(x0)).attr('y1', y(fit.a + fit.b * x0)).attr('x2', x(x1)).attr('y2', y(fit.a + fit.b * x1));
+    // pontos
+    const col = C().BRA, surf = css('--surface');
+    g.append('g').selectAll('circle').data(pts).join('circle').attr('cx', p => x(p.x)).attr('cy', p => y(p.y)).attr('r', 5).attr('fill', col).attr('stroke', surf).attr('stroke-width', 2);
+    // rótulos dos anos escolhidos (à direita; à esquerda perto da borda)
+    const lado = p => { const s = ROT_CORR.get(p.ano); return s === 'r' && x(p.x) > iw - 40 ? 'l' : s; };
+    g.append('g').selectAll('text').data(pts.filter(p => ROT_CORR.has(p.ano))).join('text').attr('class', 'yrlbl')
+      .attr('x', p => x(p.x) + ({ r: 9, l: -9, t: 0 })[lado(p)]).attr('y', p => y(p.y) + (lado(p) === 't' ? -11 : 0)).attr('dy', '.35em')
+      .attr('text-anchor', p => ({ r: 'start', l: 'end', t: 'middle' })[lado(p)]).text(p => p.ano);
+    // quadro com o coeficiente, no canto vazio (Selic alta, juros baixos)
+    const linhas = [`r de Pearson = ${fmtN(fit.r, 2)} · n = ${fit.n}`, `juros = ${fmtN(fit.a, 2)} + ${fmtN(fit.b, 2)} × Selic`];
+    const st = g.append('g'); const bg = st.append('rect').attr('class', 'stat-bg').attr('rx', 6);
+    linhas.forEach((t, i) => st.append('text').attr('class', 'stat').attr('x', 10).attr('y', 18 + i * 17).text(t));
+    const bb = st.node().getBBox(); bg.attr('width', bb.width + 20).attr('height', bb.height + 14);
+    // em tela estreita o quadro cobriria pontos: vai para baixo do eixo
+    st.attr('transform', estreito ? `translate(${-m.left + 2},${ih + 46})` : `translate(${Math.max(0, iw - bb.width - 24)},${ih - bb.height - 24})`);
+    // tooltip por ponto, com área de toque maior que o ponto
+    const tip = d3.select(el).append('div').attr('class', 'tip');
+    const ring = g.append('circle').attr('r', 8).attr('fill', 'none').attr('stroke', col).attr('stroke-width', 2).style('opacity', 0);
+    g.append('g').selectAll('circle').data(pts).join('circle').attr('cx', p => x(p.x)).attr('cy', p => y(p.y)).attr('r', 13).attr('fill', 'transparent')
+      .on('pointerenter', (ev, p) => {
+        ring.attr('cx', x(p.x)).attr('cy', y(p.y)).style('opacity', 1);
+        const res = p.y - (fit.a + fit.b * p.x);
+        tip.html(''); tip.append('div').attr('class', 'yr').text(p.ano);
+        tip.append('div').text(`Selic média: ${fmtN(p.x, 2)}% a.a.`);
+        tip.append('div').text(`Juros nominais: ${fmtN(p.y, 2)}% do PIB`);
+        tip.append('div').attr('class', 'yr').text(`Distância da reta: ${sg(res, 2)} p.p.`);
+        const tw = tip.node().offsetWidth, cx = m.left + x(p.x);
+        tip.style('left', (cx + 14 + tw > W ? cx - tw - 14 : cx + 14) + 'px').style('top', Math.max(0, m.top + y(p.y) - 30) + 'px').style('opacity', 1);
+      })
+      .on('pointerleave', () => { tip.style('opacity', 0); ring.style('opacity', 0); });
+  }
+  function redrawAll() { if (!ROWS.length) return; drawTiles(); drawExplorer(); drawMacro(); drawPanels(); drawTable(); drawJuros(); drawFiscal(); drawCorr(); }
 
   // ── wiring
   function wire() {
@@ -631,8 +696,9 @@
   }
 
   // ── boot
-  Promise.all([d3.csv('data/tcc_dados_long.csv'), d3.csv('data/tcc_metadados.csv'), d3.csv('data/tcc_decisoes_juros.csv')]).then(([raw, meta, decs]) => {
+  Promise.all([d3.csv('data/tcc_dados_long.csv'), d3.csv('data/tcc_metadados.csv'), d3.csv('data/tcc_decisoes_juros.csv'), d3.csv('data/tcc_selic_juros_divida.csv').catch(() => [])]).then(([raw, meta, decs, corr]) => {
     ROWS = toRows(raw); META = meta; DECS = toDecs(decs);
+    CORR = corr.map(d => ({ ano: +d.ano, x: +d.selic_media_anual, y: +d.juros_nominais_pct_pib })).filter(p => p.ano && !Number.isNaN(p.x) && !Number.isNaN(p.y));
     buildPanels(); wire(); drawHeader(); drawStartEnd(); drawAlas(); drawFiscalResumo(); drawAnual(); drawValores(); redrawAll(); drawDecisoes(); numerar(); spyNav();
     const h = readHash(); if (h) document.getElementById(h).scrollIntoView();
   }).catch(err => {

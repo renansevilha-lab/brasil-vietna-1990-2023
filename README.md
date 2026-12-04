@@ -18,6 +18,7 @@ data/
   tcc_metadados.csv   ala (Causal ou Resultado), grupo, rótulo, unidade, fonte, código, nota, chave da referência e descrição por indicador
   tcc_decisoes_juros.csv  decisões de juros: meta Selic (Copom, 1999–2023) e taxa de refinanciamento do SBV (1999–2023)
   tcc_tabela_anual.csv  tabela ano a ano: juros básicos, inflação, resultado nominal e primário e crescimento do PIB
+  tcc_selic_juros_divida.csv  Brasil, 2002–2023: Selic média anual (BCB, SGS 4189) e juros nominais do setor público consolidado em % do PIB, doze meses até dezembro (BCB, SGS 5760)
   fontes/              conferência da base contra as fontes, verificação das decisões do SBV, dos fatos citados e mapa das fontes de atas
 _headers              cabeçalhos HTTP para Cloudflare Pages
 ```
@@ -51,7 +52,7 @@ Os textos das seções 01–04 vêm do projeto de TCC; as seções 05 (política
 
 ## Fontes
 
-Banco Mundial – World Development Indicators (CC BY 4.0) · Harvard Growth Lab – Growth Projections and Complexity Rankings, série HS92 (ECI; CC0 1.0) · PNUD – Relatório de Desenvolvimento Humano · FMI – World Economic Outlook (resultado fiscal e dívida) · Banco Central do Brasil – SGS 4189 (Selic) e histórico das decisões do Copom · State Bank of Vietnam – decisões QĐ-NHNN (taxa de refinanciamento).
+Banco Mundial – World Development Indicators (CC BY 4.0) · Harvard Growth Lab – Growth Projections and Complexity Rankings, série HS92 (ECI; CC0 1.0) · PNUD – Relatório de Desenvolvimento Humano · FMI – World Economic Outlook (resultado fiscal e dívida) · Banco Central do Brasil – SGS 4189 (Selic), SGS 5760 (juros nominais do setor público) e histórico das decisões do Copom · State Bank of Vietnam – decisões QĐ-NHNN (taxa de refinanciamento).
 
 ## Licença
 

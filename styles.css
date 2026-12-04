@@ -380,6 +380,14 @@ table.dec td:last-child { white-space: normal; min-width: 200px; color: var(--fg
 .legend-keys i { display: inline-block; width: 22px; height: 0; border-top: 2.4px solid var(--fg-2); vertical-align: middle; margin-right: 6px; }
 .legend-keys i.dash { border-top: 2px dashed var(--fg-2); }
 .legend-keys i.area { height: 10px; border: 0; background: var(--fg-3); opacity: .35; border-radius: 2px; }
+.legend-keys i.dot-br { width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--br); }
+/* dispersão Selic × juros da dívida */
+.chart.corr { min-height: 360px; margin-top: 10px; }
+.chart.corr .fit { stroke: var(--fg-2); stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.chart.corr .yrlbl { font-size: 11px; fill: var(--fg-2); font-family: var(--font); font-variant-numeric: tabular-nums; }
+.chart.corr .axlbl { font-size: 12px; fill: var(--fg-2); font-family: var(--font); }
+.chart.corr .stat { font-size: 12px; fill: var(--fg); font-family: var(--font); font-variant-numeric: tabular-nums; }
+.chart.corr .stat-bg { fill: var(--surface); stroke: var(--line); }
 #fiscal-resumo .tile { box-shadow: none; }
 .quem { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 @media (max-width: 760px) { .quem { grid-template-columns: 1fr; } }
